@@ -4,3 +4,4 @@ Thumbs.db
 *.o
 *.elf
 *.bin
+firmware/config.h
