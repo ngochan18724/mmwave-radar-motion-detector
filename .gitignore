@@ -1,7 +1,15 @@
+# Local secrets / config
+firmware/config.h
+secrets.h
+config_local.h
+
+# OS & IDE files
 .DS_Store
 Thumbs.db
 .vscode/
+*.swp
+
+# Build artifacts
 *.o
 *.elf
 *.bin
-firmware/config.h
