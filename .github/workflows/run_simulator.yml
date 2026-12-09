@@ -10,6 +10,9 @@ jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
+      - name: Check simulator directory
+        run: ls -la simulator
+    
       - name: Checkout repository
         uses: actions/checkout@v4
 
