@@ -1,36 +1,27 @@
 import time
 import json
 import random
+import os
 import paho.mqtt.client as mqtt
 
-# Cấu hình MQTT khớp với firmware ESP32
 BROKER = "test.mosquitto.org"
 PORT = 1883
 TOPIC_STATUS = "hcmus/iot/radar/status"
 TOPIC_CONTROL = "hcmus/iot/radar/control"
 
+# Số lần gửi mẫu (mặc định 5 lần nếu chạy trên GitHub Actions, hoặc chạy liên tục nếu đặt 0)
+MAX_MESSAGES = int(os.getenv("SIM_MAX_MESSAGES", "5"))
+
 relay_state = False
-led_state = False
 msg_count = 0
 
 def on_connect(client, userdata, flags, rc):
-    print(f"[Simulator] Đã kết nối MQTT Broker (Mã: {rc})")
+    print(f"[Simulator] Connected to MQTT Broker (code: {rc})")
     client.subscribe(TOPIC_CONTROL)
 
 def on_message(client, userdata, msg):
-    global relay_state, led_state
     cmd = msg.payload.decode("utf-8").strip()
-    print(f"\n[Lệnh nhận từ Dashboard] -> {cmd}")
-    
-    if cmd == "toggleled":
-        led_state = not led_state
-        print(f" -> Đèn LED tích hợp trên ESP32: {'BẬT' if led_state else 'TẮT'}")
-    elif cmd == "relay_on":
-        relay_state = True
-        print(" -> Ép buộc BẬT Relay (Đèn phòng)")
-    elif cmd == "relay_off":
-        relay_state = False
-        print(" -> Ép buộc TẮT Relay (Đèn phòng)")
+    print(f"[Control Command Received] -> {cmd}")
 
 client = mqtt.Client()
 client.on_connect = on_connect
@@ -38,26 +29,23 @@ client.on_message = on_message
 client.connect(BROKER, PORT, 60)
 client.loop_start()
 
-print("Đang chạy giả lập cảm biến Radar mmWave SEN0395 + ESP32S... (Nhấn Ctrl+C để dừng)\n")
+print("Starting 24GHz mmWave Radar (SEN0395) + ESP32S Simulation...\n")
 
 try:
-    while True:
-        # Giả lập ngẫu nhiên có người đi vào hoặc rời đi
+    while MAX_MESSAGES == 0 or msg_count < MAX_MESSAGES:
         presence = random.choice([True, False])
-        relay_state = presence  # Tự động bật đèn khi có người
-        
+        relay_state = presence
         payload = {
             "id": msg_count,
             "presence": presence,
             "relay": relay_state,
             "type": "simulated_event"
         }
-        
         client.publish(TOPIC_STATUS, json.dumps(payload), qos=1)
-        print(f"[Gửi đi] {json.dumps(payload)}")
+        print(f"[Published] {json.dumps(payload)}")
         msg_count += 1
-        time.sleep(4)  # Cứ 4 giây đổi trạng thái 1 lần
-except KeyboardInterrupt:
-    print("\nĐã dừng bộ giả lập.")
+        time.sleep(2)
+finally:
+    print("\nSimulation finished cleanly.")
     client.loop_stop()
     client.disconnect()
