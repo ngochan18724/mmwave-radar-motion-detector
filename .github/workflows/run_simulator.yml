@@ -12,6 +12,9 @@ jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate MQTT JSON payload format with pytest
+        run: python -m pytest -v tests/test_mqtt_payload.py
+      
       - name: Checkout repository
         uses: actions/checkout@v4
 
