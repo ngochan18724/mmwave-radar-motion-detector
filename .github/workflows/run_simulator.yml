@@ -12,6 +12,18 @@ jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install paho-mqtt pytest
+
+      - name: Validate MQTT JSON payload format with pytest
+        run: python -m pytest -v tests/test_mqtt_payload.py
+    
       - name: Validate MQTT JSON payload format with pytest
         run: python -m pytest -v tests/test_mqtt_payload.py
       
