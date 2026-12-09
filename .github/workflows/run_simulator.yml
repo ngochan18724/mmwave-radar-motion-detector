@@ -1,0 +1,27 @@
+name: Run mmWave Radar MQTT Simulator
+
+on:
+  workflow_dispatch: # Cho phép bạn bấm nút "Run workflow" bằng tay bất cứ lúc nào
+  push:
+    paths:
+      - 'simulator/**'
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install MQTT dependency
+        run: pip install paho-mqtt
+
+      - name: Run ESP32 Radar MQTT Simulator
+        env:
+          SIM_MAX_MESSAGES: "5"
+        run: python simulator/esp32_radar_sim.py
