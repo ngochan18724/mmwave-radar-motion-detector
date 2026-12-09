@@ -1,18 +1,17 @@
 name: Run mmWave Radar MQTT Simulator
 
 on:
-  workflow_dispatch: # Cho phép bạn bấm nút "Run workflow" bằng tay bất cứ lúc nào
+  workflow_dispatch:
   push:
     paths:
       - 'simulator/**'
+      - 'tests/**'
+      - '.github/workflows/run_simulator.yml'
 
 jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check simulator directory
-        run: ls -la simulator
-    
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -21,8 +20,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install MQTT dependency
-        run: pip install paho-mqtt
+      - name: Install dependencies
+        run: pip install paho-mqtt pytest
+
+      - name: Validate MQTT JSON payload format with pytest
+        run: pytest -v tests/test_mqtt_payload.py
 
       - name: Run ESP32 Radar MQTT Simulator
         env:
