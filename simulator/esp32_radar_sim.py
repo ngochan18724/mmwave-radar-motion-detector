@@ -3,6 +3,7 @@ import os
 import random
 import time
 import paho.mqtt.client as mqtt
+from paho.mqtt.client import CallbackAPIVersion
 
 BROKER = os.getenv("MQTT_BROKER", "test.mosquitto.org")
 PORT = int(os.getenv("MQTT_PORT", "1883"))
@@ -55,35 +56,19 @@ def run_simulation() -> None:
     relay_state = False
     msg_count = 0
 
-    def on_connect(client, userdata, flags, rc):
-        print(f"[Simulator] Connected to MQTT Broker (code: {rc})")
+    def on_connect(client, userdata, flags, reason_code, properties=None):
+        print(f"[Simulator] Connected to MQTT Broker (code: {reason_code})")
         client.subscribe(TOPIC_CONTROL)
 
     def on_message(client, userdata, msg):
         cmd = parse_control_command(msg.payload)
         print(f"[Control Command Received] -> {cmd}")
 
-    client = mqtt.Client()
+    client = mqtt.Client(callback_api_version=mqtt.CallbackAPIVersion.VERSION2)
     client.on_connect = on_connect
     client.on_message = on_message
     client.connect(BROKER, PORT, 60)
     client.loop_start()
-
-    print("Starting 24GHz mmWave Radar (SEN0395) + ESP32S Simulation...\n")
-
-    try:
-        while MAX_MESSAGES == 0 or msg_count < MAX_MESSAGES:
-            presence = random.choice([True, False])
-            relay_state = presence
-            encoded = serialize_status_payload(msg_count, presence, relay_state)
-            client.publish(TOPIC_STATUS, encoded, qos=1)
-            print(f"[Published] {encoded}")
-            msg_count += 1
-            time.sleep(2)
-    finally:
-        print("\nSimulation finished cleanly.")
-        client.loop_stop()
-        client.disconnect()
 
 
 if __name__ == "__main__":
